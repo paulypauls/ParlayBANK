@@ -1,0 +1,152 @@
+# create folder and init vite + react
+mkdir ParlayBANK && cd ParlayBANK
+npm create vite@latest . -- --template react
+npm i
+
+# write standard project files
+cat > .gitignore << 'EOF'
+# Node
+node_modules
+dist
+# env
+.env
+.env.*
+# OS/editor
+.DS_Store
+*.log
+.vscode/
+EOF
+
+cat > .env.example << 'EOF'
+# (optional) analytics or API keys go here
+VITE_APP_NAME=Parlay Tracker
+EOF
+
+mkdir -p .github/workflows
+cat > .github/workflows/ci.yml << 'EOF'
+name: CI
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run build
+EOF
+
+cat > LICENSE << 'EOF'
+MIT License
+
+Copyright (c) 2025
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+[...shortened for brevity...]
+EOF
+
+# replace default src with a clean, professional landing
+rm -rf src && mkdir src
+cat > src/main.jsx << 'EOF'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import App from './App.jsx'
+
+import './styles.css'
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+)
+EOF
+
+cat > src/App.jsx << 'EOF'
+import { useState } from 'react'
+
+export default function App() {
+  const [tab, setTab] = useState('home') // 'home' | 'tickets' | 'live'
+
+  return (
+    <div className="wrap">
+      <header className="hdr">
+        <h1>Parlay Tracker</h1>
+        <nav>
+          <button className={tab==='home'?'active':''} onClick={()=>setTab('home')}>Home</button>
+          <button className={tab==='tickets'?'active':''} onClick={()=>setTab('tickets')}>Tickets</button>
+          <button className={tab==='live'?'active':''} onClick={()=>setTab('live')}>Live</button>
+        </nav>
+      </header>
+
+      {tab==='home' && (
+        <section className="card">
+          <h2>Website-only starter</h2>
+          <p>
+            Clean React + Vite repo with CI. Next steps:
+          </p>
+          <ol>
+            <li>Hook up camera upload + OCR</li>
+            <li>Store tickets (Supabase or Firebase)</li>
+            <li>Parse games → show in Live tab</li>
+          </ol>
+        </section>
+      )}
+
+      {tab==='tickets' && (
+        <section className="card">
+          <h2>Tickets</h2>
+          <p>Coming next: upload image, run OCR, save ticket.</p>
+        </section>
+      )}
+
+      {tab==='live' && (
+        <section className="card">
+          <h2>Live</h2>
+          <p>Coming next: subscribe to just the games on your ticket.</p>
+        </section>
+      )}
+
+      <footer className="ftr">
+        <small>© {new Date().getFullYear()} Parlay Tracker</small>
+      </footer>
+    </div>
+  )
+}
+EOF
+
+cat > src/styles.css << 'EOF'
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; background:#0b0b0f; color:#e6e6ea; }
+.wrap { max-width: 1060px; margin: 0 auto; padding: 16px; }
+.hdr { display:flex; gap:12px; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid #1f1f2a; }
+.hdr h1 { font-size: 18px; letter-spacing:.04em; margin: 0; }
+nav button { background:transparent; color:#e6e6ea; border:1px solid #2a2a33; padding:8px 10px; border-radius:10px; cursor:pointer; }
+nav button.active, nav button:hover { background:#1a1a24; }
+.card { background:#111118; border:1px solid #1f1f2a; border-radius:14px; padding:16px; margin-top:16px; }
+.ftr { margin: 24px 0 8px; color:#9aa0a6; }
+EOF
+
+# polish package.json scripts for CI
+jq '.scripts.test="echo \"No tests yet\" && exit 0"' package.json > package.json.tmp && mv package.json.tmp package.json
+
+# git init + first commit
+git init
+git add .
+git commit -m "chore: initial website-only repo (React + Vite + CI)"
+git branch -M main
+
+# set remote (replace with your actual repo)
+git remote add origin https://github.com/paulypauls/ParlayBANK.git
+git push -u origin main
